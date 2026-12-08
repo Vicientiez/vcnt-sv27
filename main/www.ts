@@ -92,3 +92,4 @@ server.on('error', onError)
 server.on('listening', onListening)
 
 console.log('Bắt đầu server tại port', colors.bold.cyan(port.toString()))
+console.log(colors.bold.bgGreen.black(' LOCAL '), ` http://localhost:${ port.toString() }/`)

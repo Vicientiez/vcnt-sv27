@@ -2,6 +2,9 @@ body
 {
   padding: 50px;
   font: 14px "Montserrat", Helvetica, Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 100px);
 }
 
 a
