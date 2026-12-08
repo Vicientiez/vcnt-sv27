@@ -1,13 +1,11 @@
 import express, {RequestHandler} from 'express'
-import {readFileSync} from "node:fs";
-const router = express.Router()
+import version from '../config/version/index.json'
 
-const packagePath = new URL('../package.json', import.meta.url)
-const packageJson = JSON.parse(readFileSync(packagePath, 'utf-8'))
+const router = express.Router()
 
 const GET: RequestHandler = async (_, res) =>
 {
-  res.render('index', { version: packageJson.version })
+  res.render('index', version)
 }
 
 router.get('/', GET)
