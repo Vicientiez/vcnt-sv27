@@ -8,7 +8,7 @@ const router = express.Router()
 
 const ALL: RequestHandler = async (_, res) =>
 {
-    const { from, to, sort } = res.locals.query
+    const { from, to, sort } = res.locals.query || { }
     const users = await User.find({ from, to, sort })
 
     console.log({ from, to, sort })
