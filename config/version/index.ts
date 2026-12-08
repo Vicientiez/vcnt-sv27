@@ -1,2 +1,2 @@
-import version from './index.json' with { type: 'json' }
-export default version.version
+import data from './index.json' with { type: 'json' }
+export default data.version
