@@ -1,5 +1,5 @@
 import express, {RequestHandler} from 'express'
-import version from '../config/version/index.json'
+import version from '../config/version/index.json' with { type: 'json' }
 
 const router = express.Router()
 
