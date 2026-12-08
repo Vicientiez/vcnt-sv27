@@ -2,7 +2,7 @@ import {readFileSync, writeFileSync} from 'node:fs'
 import {execSync} from "node:child_process";
 
 const packagePath = new URL('../../package.json', import.meta.url)
-const indexPath = new URL('./index.json', import.meta.url)
+const dataPath = new URL('./data.json', import.meta.url)
 const packageJson = JSON.parse(readFileSync(packagePath, 'utf-8'))
 
 const date = new Date()
@@ -14,7 +14,7 @@ const version = currentVersion.startsWith(`${ baseVersion }.`) ? Number(currentV
 packageJson.version = version ? `${ baseVersion }.${ version }`: baseVersion
 
 writeFileSync(packagePath, JSON.stringify(packageJson, null, 2) + '\n')
-writeFileSync(indexPath, JSON.stringify({ version: packageJson.version }, null, 2) + '\n')
+writeFileSync(dataPath, JSON.stringify({ version: packageJson.version }, null, 2) + '\n')
 
 execSync(`git add .`)
 execSync(`git commit -m "[Version]: ${ packageJson.version }"`, { stdio: 'inherit' })
