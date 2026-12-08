@@ -15,6 +15,9 @@ import filterRouter from '../routes/filter'
 
 import multer from 'multer'
 
+console.log(
+    URI.frontend
+)
 const corsOptions = { origin: URI.frontend, credentials: true, exposedHeaders: ['Content-Disposition'] }
 
 const app = express()
