@@ -91,6 +91,8 @@ const waitForRenderDeploy = async (commitId: string) =>
 
     log.info('Waiting for deployment to finish...')
 
+    const startTime = Date.now()
+
     while (true)
     {
         if (Date.now() > timeout)
@@ -105,23 +107,19 @@ const waitForRenderDeploy = async (commitId: string) =>
 
         if (deploy.status === 'live')
         {
-            log.success('Backend is now LIVE!')
+            log.success('Server is now LIVE!')
             return true
         }
 
-        if ([
-            'build_failed',
-            'update_failed',
-            'pre_deploy_failed',
-            'canceled'
-        ].includes(deploy.status))
-            throw new Error(`Render deployment failed: ${ deploy.status }`)
+        if (['build_failed', 'update_failed', 'pre_deploy_failed', 'canceled'].includes(deploy.status)) throw new Error(`Render deployment failed: ${ deploy.status }`)
 
-        stdout.write(
-            `\r  ${ colors.yellow('◌') } ${ colors.yellow('Deploying') } ${ colors.bold.yellow(deploy.status) }     `
-        )
+        const elapsed = Math.floor((Date.now() - startTime) / 1000)
+        const minutes = String(Math.floor(elapsed / 60)).padStart(2, '0')
+        const seconds = String(elapsed % 60).padStart(2, '0')
 
-        await sleep(5000)
+        stdout.write(`\r  ${ colors.yellow('◌') } ${ colors.yellow('Deploying') } ${ colors.gray(`(${ minutes }:${ seconds }): ${ colors.bold.yellow(deploy.status) }`) }   `)
+
+        await sleep(1000)
     }
 }
 
@@ -152,12 +150,8 @@ try
         messages.push(message)
     }
 
-    if (messages.length === 0)
-        throw new Error('Update description cannot be empty')
 
-    const description = messages
-        .map(message => `✤ ${ message }`)
-        .join('\n')
+    const description = messages.map(message => `✤ ${ message }`).join('\n')
 
     log.divider()
     log.step('Updating project files')
@@ -166,10 +160,7 @@ try
 
     const data = JSON.parse(readFileSync(dataPath, 'utf-8'))
 
-    data.versions.push({
-        path: packageJson.version,
-        log: messages
-    })
+    data.versions.push({ path: packageJson.version, log: messages })
 
     writeFileSync(dataPath, JSON.stringify(data, null, 2) + '\n')
 
@@ -210,13 +201,8 @@ try
     log.success(`Version: ${ packageJson.version }`)
     log.success('Backend: LIVE')
 
-    console.log()
-    log.info(`Project: https://dashboard.render.com/web/${ RENDER_SERVICE_ID }`)
-    log.info('Hosting: https://vicientiez.onrender.com')
-
-    console.log()
-    log.title('  Thank you for updating the project!')
-    console.log()
+    console.log(`${ colors.bold('Project Console:')} https://dashboard.render.com/web/${ RENDER_SERVICE_ID }`)
+    console.log(`${ colors.bold('Hosting URL:')} https://vicientiez.onrender.com`)
 }
 catch (error)
 {
