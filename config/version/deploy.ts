@@ -108,12 +108,9 @@ const waitForRenderDeploy = async (commitId: string) =>
     log.success('Deployment detected!')
     log.info(`Deploy ID: ${ deployId }`)
 
-    log.info('Waiting for deployment to finish...')
-
     const startTime = Date.now()
 
-
-    let status = 'unknown'
+    let status = ''
 
     const deployingSpinner = setInterval(() =>
     {
@@ -125,8 +122,8 @@ const waitForRenderDeploy = async (commitId: string) =>
         {
             created: 'Initializing',
             queued: 'Waiting in queue',
-            build_in_progress: 'Building',
-            update_in_progress: 'Updating',
+            build_in_progress: 'Building from Github',
+            update_in_progress: 'Updating new release',
             pre_deploy_in_progress: 'Preparing deployment',
             live: 'Completed',
             build_failed: 'Build failed',
@@ -134,7 +131,7 @@ const waitForRenderDeploy = async (commitId: string) =>
             pre_deploy_failed: 'Pre-deployment failed',
             canceled: 'Canceled'
         }
-        stdout.write(`\r  ${ colors.yellow(frames[frame++ % frames.length]) } ${ colors.yellow('Deploying') } ${ colors.gray.bold(`(${ minutes }:${ seconds }): `) } ${ colors.bold(statusText[status] || status) }`)
+        stdout.write(`\r  ${ colors.yellow(frames[frame++ % frames.length]) } ${ colors.yellow('Deploying status') } ${ colors.gray.bold(`(time ${ minutes }:${ seconds }): `) } ${ colors.bold(statusText[status] || status) }`)
     }, 100)
 
     try
@@ -158,7 +155,7 @@ const waitForRenderDeploy = async (commitId: string) =>
             if (['build_failed', 'update_failed', 'pre_deploy_failed', 'canceled'].includes(status))
                 throw new Error(`Render deployment failed: ${ status }`)
 
-            await sleep(2000)
+            await sleep(500)
         }
     }
     finally
@@ -239,7 +236,7 @@ try
     console.log(`${ colors.bold('Hosting URL:')} https://vicientiez.onrender.com`)
     console.log()
 
-    log.success(`Version: ${ colors.bgGreen.black.bold(`${ packageJson.version }`)} `)
+    log.success(`Version: ${ colors.bgGreen.black.bold(` ${ packageJson.version } `)}`)
     log.success(`Server: ${ colors.bgGreen.black.bold(' ONLINE ')}`)
 
    
