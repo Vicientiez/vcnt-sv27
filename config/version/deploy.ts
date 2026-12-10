@@ -74,7 +74,7 @@ const waitForRenderDeploy = async (commitId: string) =>
     log.step('Render Deployment')
     const spinner1 = setInterval(() =>
     {
-        stdout.write( colors.yellow(`\r  ${ frames[frame++ % frames.length] } Waiting for deployment...   `))
+        stdout.write( colors.yellow(`\r  ${ frames[frame++ % frames.length] } Waiting for deployment`))
     }, 100)
 
     try
