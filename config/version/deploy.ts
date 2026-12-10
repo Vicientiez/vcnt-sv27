@@ -100,7 +100,8 @@ const waitForRenderDeploy = async (commitId: string) =>
 
         if (deploy.status === 'live')
         {
-            log.success('\nServer is now LIVE!')
+            console.log()
+            log.success('Server is now LIVE!')
             return true
         }
 
@@ -112,7 +113,7 @@ const waitForRenderDeploy = async (commitId: string) =>
 
         stdout.write(`\r  ${ colors.yellow('◌') } ${ colors.yellow('Deploying') } ${ colors.gray(`(${ minutes }:${ seconds }): ${ colors.bold.yellow(deploy.status) }`) }   `)
 
-        await sleep(1000)
+        await sleep(200)
     }
 }
 
