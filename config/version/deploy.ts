@@ -6,6 +6,20 @@ import { stdin, stdout } from 'node:process'
 
 import colors from 'colors'
 
+type RenderDeploy = {
+    deploy: {
+        id: string
+        commit?: {
+            id?: string
+        }
+        status: string
+    }
+}
+
+const frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']
+
+let frame = 0
+
 // Render configuration
 const RENDER_SERVICE_ID = 'srv-dc93tlh7lnhs73crcbeg'
 const RENDER_API_KEY = 'rnd_sAtEletcro3AZJgXN4ZgtaT8ttZ5'
@@ -58,27 +72,40 @@ const waitForRenderDeploy = async (commitId: string) =>
     let deployId = ''
 
     log.step('Render Deployment')
-    log.info('Waiting for Render to receive commit...')
-
-    while (!deployId)
+    const spinner1 = setInterval(() =>
     {
-        if (Date.now() > timeout) throw new Error('Render did not receive the commit within 15 minutes')
+        stdout.write(`\r  ${ colors.yellow(frames[frame++ % frames.length]) } Waiting for deployment...   `)
+    }, 100)
 
-        const response = await fetch(`${ endpoint }?limit=20`, { headers })
-
-        if (!response.ok) throw new Error(`Render API Error: ${ response.status }`)
-
-        const deploys = await response.json()
-
-        const deploy = deploys.map((item: any) => item.deploy).find((item: any) => item?.commit?.id === commitId)
-
-        if (deploy) deployId = deploy.id
-        else
+    try
+    {
+        while (true)
         {
-            stdout.write(colors.yellow('  ◌ Waiting for deployment...   \r'))
-            await sleep(3000)
+            const response = await fetch(endpoint, { headers })
+            if (!response.ok) throw new Error(`Render API Error: ${ response.status }`)
+
+            const deploys = await response.json()
+            const found = deploys.find((item: RenderDeploy) => item.deploy.commit?.id === commitId)
+
+            if (found)
+            {
+                deployId = found.deploy.id
+                break
+            }
+
+            if (Date.now() > timeout)
+                throw new Error('Render deployment timed out')
+
+            await sleep(2000)
         }
     }
+    finally
+    {
+        clearInterval(spinner)
+        stdout.write('\r\x1B[2K')
+    }
+
+    log.success('Deployment detected!')
 
     console.log()
     log.success('Deployment detected!')
@@ -87,9 +114,7 @@ const waitForRenderDeploy = async (commitId: string) =>
     log.info('Waiting for deployment to finish...')
 
     const startTime = Date.now()
-    const frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']
 
-    let frame = 0
 
     let status = 'unknown'
 
