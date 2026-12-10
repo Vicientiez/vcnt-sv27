@@ -1,12 +1,12 @@
 {
   "name": "vcnt-sv27",
-  "version": "26.12.9.14",
+  "version": "26.12.11",
   "description": "",
   "main": "index.js",
   "type": "module",
   "scripts": {
     "dev": "nodemon --ext ts --exec tsx --ignore public ./main/www.ts",
-    "deploy": "node config/version/update.js && tsc && tsc-esm-fix && node config/version/finish.js",
+    "deploy": "node config/version/deploy.ts",
     "build": "tsc && tsc-esm-fix",
     "start": "node dist/main/www.js"
   },

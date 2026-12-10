@@ -1,3 +1,11 @@
 {
-  "version": "26.12.9.14"
+  "versions": [
+    {
+      "path": "26.12.11",
+      "log": [
+        "Thêm tính năng chờ deploy",
+        "Cấu trúc lại thư mục package.json"
+      ]
+    }
+  ]
 }
