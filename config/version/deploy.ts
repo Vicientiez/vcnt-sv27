@@ -190,21 +190,17 @@ try
         messages.push(message)
     }
 
-
-    const description = messages.map(message => `✤ ${ message }`).join('\n')
+    const description = messages.map(message => `◆ ${ message }`).join('\n')
+    const data = JSON.parse(readFileSync(dataPath, 'utf-8'))
 
     log.divider()
     log.step('Updating project files')
 
     writeFileSync(packagePath, JSON.stringify(packageJson, null, 2) + '\n')
-
-    const data = JSON.parse(readFileSync(dataPath, 'utf-8'))
+    log.success('package.json updated')
 
     data.versions.push({ path: packageJson.version, log: messages })
-
     writeFileSync(dataPath, JSON.stringify(data, null, 2) + '\n')
-
-    log.success('package.json updated')
     log.success('data.json updated')
 
     log.divider()
@@ -226,20 +222,17 @@ try
 
     await waitForRenderDeploy(commitId)
 
+    console.log(`${ colors.bold('Project Console:')} https://dashboard.render.com/web/${ RENDER_SERVICE_ID }`)
+    console.log(`${ colors.bold('Hosting URL:')} https://vicientiez.onrender.com`)
+
     log.divider()
 
     console.log()
     log.badge(' DEPLOYMENT SUCCESS ')
     console.log()
 
-    console.log(`${ colors.bold('Project Console:')} https://dashboard.render.com/web/${ RENDER_SERVICE_ID }`)
-    console.log(`${ colors.bold('Hosting URL:')} https://vicientiez.onrender.com`)
-    console.log()
-
     log.success(`Version: ${ colors.bgGreen.black.bold(` ${ packageJson.version } `)}`)
     log.success(`Server: ${ colors.bgGreen.black.bold(' ONLINE ')}`)
-
-   
 }
 catch (error)
 {

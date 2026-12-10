@@ -6,6 +6,12 @@
         "Cập nhật Deployment Release Manager",
         "Thêm tính năng chờ Render update phiên bản"
       ]
+    },
+    {
+      "path": "26.12.11.18",
+      "log": [
+        "Chỉnh sửa deploy lần cuối"
+      ]
     }
   ]
 }
