@@ -7,8 +7,8 @@ import { stdin, stdout } from 'node:process'
 import colors from 'colors'
 
 // Render configuration
-const RENDER_API_KEY = 'rnd_sAtEletcro3AZJgXN4ZgtaT8ttZ5'
 const RENDER_SERVICE_ID = 'srv-dc93tlh7lnhs73crcbeg'
+const RENDER_API_KEY = 'rnd_sAtEletcro3AZJgXN4ZgtaT8ttZ5'
 
 const packagePath = new URL('../../package.json', import.meta.url)
 const dataPath = new URL('./data.json', import.meta.url)
@@ -18,106 +18,218 @@ const currentVersion = packageJson.version
 
 const date = new Date()
 
-const baseVersion = [String(date.getFullYear()).slice(-2), date.getMonth() + 1, date.getDate()].join('.')
+const baseVersion = [
+    String(date.getFullYear()).slice(-2),
+    date.getMonth() + 1,
+    date.getDate()
+].join('.')
 
-const version = currentVersion.startsWith(`${ baseVersion }.`) ? Number(currentVersion.split('.').at(-1)) + 1 : currentVersion === baseVersion ? 1 : 0
+const version = currentVersion.startsWith(`${ baseVersion }.`)
+    ? Number(currentVersion.split('.').at(-1)) + 1
+    : currentVersion === baseVersion ? 1 : 0
 
-packageJson.version = version ? `${ baseVersion }.${ version }` : baseVersion
+packageJson.version = version
+    ? `${ baseVersion }.${ version }`
+    : baseVersion
+
+// Terminal helpers
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+
+const log = {
+    title: (message: string) => console.log(colors.bold.cyan(message)),
+    info: (message: string) => console.log(colors.gray(`  ${ message }`)),
+    step: (message: string) => console.log(`${ colors.bold.blue('  ◆') } ${ colors.bold(message) }`),
+    success: (message: string) => console.log(`${ colors.bold.green('  ✔') } ${ colors.green(message) }`),
+    warning: (message: string) => console.log(`${ colors.bold.yellow('  !') } ${ colors.yellow(message) }`),
+    error: (message: string) => console.log(`${ colors.bold.red('  ✖') } ${ colors.red(message) }`),
+    divider: () => console.log(colors.gray('  ' + '─'.repeat(48))),
+    badge: (message: string) => console.log(colors.bold.bgCyan.black(` ${ message } `))
+}
 
 // Wait for Render deployment
 const waitForRenderDeploy = async (commitId: string) =>
 {
-    const headers = { Authorization: `Bearer ${ RENDER_API_KEY }` }
+    const headers = {
+        Authorization: `Bearer ${ RENDER_API_KEY }`
+    }
 
     const endpoint = `https://api.render.com/v1/services/${ RENDER_SERVICE_ID }/deploys`
     const timeout = Date.now() + 15 * 60 * 1000
 
     let deployId = ''
 
-    console.log('\nĐang chờ Render nhận commit...')
+    log.step('Render Deployment')
+    log.info('Waiting for Render to receive commit...')
 
     while (!deployId)
     {
-        if (Date.now() > timeout) throw new Error('Timeout: Render chưa nhận commit sau 15 phút')
+        if (Date.now() > timeout)
+            throw new Error('Render did not receive the commit within 15 minutes')
 
         const response = await fetch(`${ endpoint }?limit=20`, { headers })
 
-        if (!response.ok) throw new Error(`Render API Error: ${ response.status }`)
+        if (!response.ok)
+            throw new Error(`Render API Error: ${ response.status }`)
 
         const deploys = await response.json()
 
-        const deploy = deploys.map((item: any) => item.deploy).find((item: any) => item.commit?.id === commitId)
+        const deploy = deploys
+            .map((item: any) => item.deploy)
+            .find((item: any) => item?.commit?.id === commitId)
 
-        if (deploy) deployId = deploy.id
-        else await new Promise(resolve => setTimeout(resolve, 3000))
+        if (deploy)
+            deployId = deploy.id
+        else
+        {
+            stdout.write(colors.yellow('  ◌ Waiting for deployment...   \r'))
+            await sleep(3000)
+        }
     }
 
-    console.log(colors.green('Đã tìm thấy deploy!'))
-    console.log('Đang chờ Render hoàn thành...')
+    log.success('Deployment detected!')
+    log.info(`Deploy ID: ${ deployId }`)
+
+    log.info('Waiting for deployment to finish...')
 
     while (true)
     {
-        if (Date.now() > timeout) throw new Error('Timeout: Render deploy quá 15 phút')
+        if (Date.now() > timeout)
+            throw new Error('Render deployment timed out')
 
         const response = await fetch(`${ endpoint }/${ deployId }`, { headers })
 
-        if (!response.ok) throw new Error(`Render API Error: ${ response.status }`)
+        if (!response.ok)
+            throw new Error(`Render API Error: ${ response.status }`)
 
         const deploy = await response.json()
 
-        if (deploy.status === 'live') return true
+        if (deploy.status === 'live')
+        {
+            log.success('Backend is now LIVE!')
+            return true
+        }
 
-        if (['build_failed', 'update_failed', 'pre_deploy_failed', 'canceled'].includes(deploy.status)) throw new Error(`Render deploy failed: ${ deploy.status }`)
+        if ([
+            'build_failed',
+            'update_failed',
+            'pre_deploy_failed',
+            'canceled'
+        ].includes(deploy.status))
+            throw new Error(`Render deployment failed: ${ deploy.status }`)
 
-        process.stdout.write(`\rRender: ${ deploy.status}   `)
+        stdout.write(
+            `\r  ${ colors.yellow('◌') } ${ colors.yellow('Deploying') } ${ colors.bold.yellow(deploy.status) }     `
+        )
 
-        await new Promise(resolve => setTimeout(resolve, 5000))
+        await sleep(5000)
     }
 }
 
+// Main
 const rl = createInterface({ input: stdin, output: stdout })
 const messages: string[] = []
 
-console.log(`${ colors.bgCyan.black.bold(` ${ packageJson.version } `)} Nhập nội dung bản cập nhật  ${ colors.bgRed.black.bold(' CTRL + C ') } để ${ colors.yellow('huỷ bỏ') }`)
+console.clear()
+
+console.log()
+log.badge(' PROJECT DEPLOYMENT ')
+log.title(`  Version ${ packageJson.version }`)
+log.info('Release Manager')
+log.divider()
+
+console.log(colors.bold('  Enter update description:'))
+log.info('Press Enter on an empty line to finish.')
+console.log()
 
 try
 {
     while (true)
     {
-        const message = await rl.question('> ')
+        const message = await rl.question(colors.cyan('  ✤ '))
+
         if (message.length === 0) break
+
         messages.push(message)
     }
 
-    const description = messages.map(message => `✤ ${ message }`).join('\n')
+    if (messages.length === 0)
+        throw new Error('Update description cannot be empty')
 
+    const description = messages
+        .map(message => `✤ ${ message }`)
+        .join('\n')
 
+    log.divider()
+    log.step('Updating project files')
 
     writeFileSync(packagePath, JSON.stringify(packageJson, null, 2) + '\n')
 
     const data = JSON.parse(readFileSync(dataPath, 'utf-8'))
 
-    data.versions.push({ path: packageJson.version, log: messages })
+    data.versions.push({
+        path: packageJson.version,
+        log: messages
+    })
 
     writeFileSync(dataPath, JSON.stringify(data, null, 2) + '\n')
-    execSync('git add .')
-    execFileSync('git', ['commit', '-m', `[Version]: ${ packageJson.version }`, '-m', description], { stdio: 'inherit' })
 
-    const commitId = execSync('git rev-parse HEAD', { encoding: 'utf-8' }).trim()
+    log.success('package.json updated')
+    log.success('data.json updated')
+
+    log.divider()
+    log.step('Git Operations')
+
+    execSync('git add .')
+
+    execFileSync('git', [
+        'commit',
+        '-m', `[Version]: ${ packageJson.version }`,
+        '-m', description
+    ], { stdio: 'inherit' })
+
+    const commitId = execSync('git rev-parse HEAD', {
+        encoding: 'utf-8'
+    }).trim()
+
+    log.success(`Commit created: ${ commitId.slice(0, 8) }`)
 
     execSync('git push', { stdio: 'inherit' })
 
+    log.success('Changes pushed to GitHub')
+
+    log.divider()
+
     await waitForRenderDeploy(commitId)
 
-    console.log(colors.bold(`\nProject Console: https://dashboard.render.com/web/srv-dc93tlh7lnhs73crcbeg`))
-    console.log(colors.bold('Hosting URL: https://vicientiez.onrender.com\n'))
+    log.divider()
 
-    console.log(`\n${ colors.bold.bgYellow.black(' UPDATED ') } ${ colors.bold.cyan('[Version]') }: ${ colors.bold.green(packageJson.version) }`)
+    console.log()
+    log.badge(' DEPLOYMENT SUCCESS ')
+    console.log()
+
+    log.success(`Version: ${ packageJson.version }`)
+    log.success('Backend: LIVE')
+
+    console.log()
+    log.info(`Project: https://dashboard.render.com/web/${ RENDER_SERVICE_ID }`)
+    log.info('Hosting: https://vicientiez.onrender.com')
+
+    console.log()
+    log.title('  Thank you for updating the project!')
+    console.log()
 }
 catch (error)
 {
-    console.log(colors.red('\nĐã huỷ deploy!'))
-    console.error(error)
+    console.log()
+    log.badge(' DEPLOYMENT FAILED ')
+    console.log()
+
+    log.error(error instanceof Error ? error.message : String(error))
+
+    console.log()
+    log.warning('Please check the logs and try again.')
+    console.log()
+
     process.exitCode = 1
 }
 finally

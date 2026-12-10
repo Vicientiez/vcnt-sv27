@@ -6,6 +6,12 @@
         "Thêm tính năng chờ deploy",
         "Cấu trúc lại thư mục package.json"
       ]
+    },
+    {
+      "path": "26.12.11.1",
+      "log": [
+        "Test bình thường thôi =)))"
+      ]
     }
   ]
 }
