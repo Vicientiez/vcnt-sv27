@@ -184,7 +184,7 @@ try
     console.log()
 
     log.success(`Version: ${ packageJson.version }`)
-    log.success('Server: LIVE')
+    log.success(`Server: ${ colors.bgGreen.black.bold(' LIVE ')}`)
 
     console.log(`\n${ colors.bold('Project Console:')} https://dashboard.render.com/web/${ RENDER_SERVICE_ID }`)
     console.log(`${ colors.bold('Hosting URL:')} https://vicientiez.onrender.com`)
