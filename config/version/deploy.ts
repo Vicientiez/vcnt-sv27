@@ -72,7 +72,7 @@ const waitForRenderDeploy = async (commitId: string) =>
     let deployId = ''
 
     log.step('Render Deployment')
-    const spinner1 = setInterval(() =>
+    const deploymentSpinner = setInterval(() =>
     {
         stdout.write( colors.yellow(`\r  ${ frames[frame++ % frames.length] } Waiting for deployment`))
     }, 100)
@@ -101,7 +101,7 @@ const waitForRenderDeploy = async (commitId: string) =>
     }
     finally
     {
-        clearInterval(spinner1)
+        clearInterval(deploymentSpinner)
         stdout.write('\r\x1B[2K')
     }
 
@@ -115,15 +115,26 @@ const waitForRenderDeploy = async (commitId: string) =>
 
     let status = 'unknown'
 
-    const spinner = setInterval(() =>
+    const deployingSpinner = setInterval(() =>
     {
         const elapsed = Math.floor((Date.now() - startTime) / 1000)
         const minutes = String(Math.floor(elapsed / 60)).padStart(2, '0')
         const seconds = String(elapsed % 60).padStart(2, '0')
 
-        // Đọc status mới nhất
-        stdout.write(`\r  ${ colors.yellow(frames[frame++ % frames.length]) } ${ colors.yellow('Deploying') } ${ colors.gray(`(${ minutes }:${ seconds }): `) } ${ colors.bold.yellow(status) }`
-        )
+        const statusText: Record<string, string> =
+        {
+            created: 'Initializing',
+            queued: 'Waiting in queue',
+            build_in_progress: 'Building',
+            update_in_progress: 'Updating',
+            pre_deploy_in_progress: 'Preparing deployment',
+            live: 'Completed',
+            build_failed: 'Build failed',
+            update_failed: 'Update failed',
+            pre_deploy_failed: 'Pre-deployment failed',
+            canceled: 'Canceled'
+        }
+        stdout.write(`\r  ${ colors.yellow(frames[frame++ % frames.length]) } ${ colors.yellow('Deploying') } ${ colors.gray.bold(`(${ minutes }:${ seconds }): `) } ${ colors.bold(statusText[status] || status) }`)
     }, 100)
 
     try
@@ -138,7 +149,7 @@ const waitForRenderDeploy = async (commitId: string) =>
 
             if (status === 'live')
             {
-                clearInterval(spinner)
+                clearInterval(deployingSpinner)
                 stdout.write('\r\x1B[2K')
                 log.success('Deploying complete!')
                 return true
@@ -152,7 +163,7 @@ const waitForRenderDeploy = async (commitId: string) =>
     }
     finally
     {
-        clearInterval(spinner)
+        clearInterval(deployingSpinner)
         stdout.write('\r\x1B[2K')
     }
 }
@@ -224,11 +235,14 @@ try
     log.badge(' DEPLOYMENT SUCCESS ')
     console.log()
 
-    log.success(`Version: ${ packageJson.version }`)
-    log.success(`Server: ${ colors.bgGreen.black.bold(' LIVE ')}`)
-
-    console.log(`\n${ colors.bold('Project Console:')} https://dashboard.render.com/web/${ RENDER_SERVICE_ID }`)
+    console.log(`${ colors.bold('Project Console:')} https://dashboard.render.com/web/${ RENDER_SERVICE_ID }`)
     console.log(`${ colors.bold('Hosting URL:')} https://vicientiez.onrender.com`)
+    console.log()
+
+    log.success(`Version: ${ colors.bgGreen.black.bold(`${ packageJson.version }`)} `)
+    log.success(`Server: ${ colors.bgGreen.black.bold(' ONLINE ')}`)
+
+   
 }
 catch (error)
 {
