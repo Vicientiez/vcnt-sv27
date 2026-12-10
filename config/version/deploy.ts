@@ -35,7 +35,8 @@ packageJson.version = version
 // Terminal helpers
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
-const log = {
+const log =
+{
     title: (message: string) => console.log(colors.bold.cyan(message)),
     info: (message: string) => console.log(colors.gray(`  ${ message }`)),
     step: (message: string) => console.log(`${ colors.bold.blue('  ◆') } ${ colors.bold(message) }`),
@@ -49,9 +50,7 @@ const log = {
 // Wait for Render deployment
 const waitForRenderDeploy = async (commitId: string) =>
 {
-    const headers = {
-        Authorization: `Bearer ${ RENDER_API_KEY }`
-    }
+    const headers = { Authorization: `Bearer ${ RENDER_API_KEY }` }
 
     const endpoint = `https://api.render.com/v1/services/${ RENDER_SERVICE_ID }/deploys`
     const timeout = Date.now() + 15 * 60 * 1000
@@ -63,22 +62,17 @@ const waitForRenderDeploy = async (commitId: string) =>
 
     while (!deployId)
     {
-        if (Date.now() > timeout)
-            throw new Error('Render did not receive the commit within 15 minutes')
+        if (Date.now() > timeout) throw new Error('Render did not receive the commit within 15 minutes')
 
         const response = await fetch(`${ endpoint }?limit=20`, { headers })
 
-        if (!response.ok)
-            throw new Error(`Render API Error: ${ response.status }`)
+        if (!response.ok) throw new Error(`Render API Error: ${ response.status }`)
 
         const deploys = await response.json()
 
-        const deploy = deploys
-            .map((item: any) => item.deploy)
-            .find((item: any) => item?.commit?.id === commitId)
+        const deploy = deploys.map((item: any) => item.deploy).find((item: any) => item?.commit?.id === commitId)
 
-        if (deploy)
-            deployId = deploy.id
+        if (deploy) deployId = deploy.id
         else
         {
             stdout.write(colors.yellow('  ◌ Waiting for deployment...   \r'))
@@ -86,7 +80,7 @@ const waitForRenderDeploy = async (commitId: string) =>
         }
     }
 
-    log.success('Deployment detected!')
+    log.success('Deployment detected!\n')
     log.info(`Deploy ID: ${ deployId }`)
 
     log.info('Waiting for deployment to finish...')
@@ -95,19 +89,17 @@ const waitForRenderDeploy = async (commitId: string) =>
 
     while (true)
     {
-        if (Date.now() > timeout)
-            throw new Error('Render deployment timed out')
+        if (Date.now() > timeout) throw new Error('Render deployment timed out')
 
         const response = await fetch(`${ endpoint }/${ deployId }`, { headers })
 
-        if (!response.ok)
-            throw new Error(`Render API Error: ${ response.status }`)
+        if (!response.ok) throw new Error(`Render API Error: ${ response.status }`)
 
         const deploy = await response.json()
 
         if (deploy.status === 'live')
         {
-            log.success('Server is now LIVE!')
+            log.success('\nServer is now LIVE!')
             return true
         }
 
@@ -143,10 +135,8 @@ try
 {
     while (true)
     {
-        const message = await rl.question(colors.cyan('  ✤ '))
-
+        const message = await rl.question(colors.cyan('  ◆ '))
         if (message.length === 0) break
-
         messages.push(message)
     }
 
@@ -172,15 +162,9 @@ try
 
     execSync('git add .')
 
-    execFileSync('git', [
-        'commit',
-        '-m', `[Version]: ${ packageJson.version }`,
-        '-m', description
-    ], { stdio: 'inherit' })
+    execFileSync('git', ['commit', '-m', `[Version]: ${ packageJson.version }`, '-m', description], { stdio: 'inherit' })
 
-    const commitId = execSync('git rev-parse HEAD', {
-        encoding: 'utf-8'
-    }).trim()
+    const commitId = execSync('git rev-parse HEAD', { encoding: 'utf-8' }).trim()
 
     log.success(`Commit created: ${ commitId.slice(0, 8) }`)
 
@@ -199,9 +183,9 @@ try
     console.log()
 
     log.success(`Version: ${ packageJson.version }`)
-    log.success('Backend: LIVE')
+    log.success('Server: LIVE')
 
-    console.log(`${ colors.bold('Project Console:')} https://dashboard.render.com/web/${ RENDER_SERVICE_ID }`)
+    console.log(`\n${ colors.bold('Project Console:')} https://dashboard.render.com/web/${ RENDER_SERVICE_ID }`)
     console.log(`${ colors.bold('Hosting URL:')} https://vicientiez.onrender.com`)
 }
 catch (error)
