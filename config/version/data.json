@@ -1,22 +1,9 @@
 {
   "versions": [
     {
-      "path": "26.12.11.17",
+      "path": "26.12.11.20",
       "log": [
-        "Cập nhật Deployment Release Manager",
-        "Thêm tính năng chờ Render update phiên bản"
-      ]
-    },
-    {
-      "path": "26.12.11.18",
-      "log": [
-        "Chỉnh sửa deploy lần cuối"
-      ]
-    },
-    {
-      "path": "26.12.11.19",
-      "log": [
-        "Sửa deploy lần nữa trước khi xoá data.json"
+        "Test"
       ]
     }
   ]
