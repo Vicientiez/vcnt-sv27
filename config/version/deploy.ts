@@ -110,7 +110,7 @@ const waitForRenderDeploy = async (commitId: string) =>
             const seconds = String(elapsed % 60).padStart(2, '0')
 
             stdout.write(`\r  ${ colors.yellow(frames[frame++ % frames.length]) } ${ colors.yellow('Deploying') } ${ colors.gray(`(${minutes}:${seconds}): `) }${ colors.bold.yellow(deploy.status) }   `)
-        }, 100)
+        }, 500)
         if (deploy.status === 'live')
         {
             clearInterval(spinner)
@@ -128,7 +128,7 @@ const waitForRenderDeploy = async (commitId: string) =>
 
         // stdout.write(`\r  ${ colors.yellow('◌') } ${ colors.yellow('Deploying') } ${ colors.gray(`(${ minutes }:${ seconds }): ${ colors.bold.yellow(deploy.status) }`) }   `)
 
-        await sleep(200)
+        await sleep(1000)
     }
 }
 
