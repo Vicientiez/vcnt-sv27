@@ -12,6 +12,12 @@
       "log": [
         "Chỉnh sửa deploy lần cuối"
       ]
+    },
+    {
+      "path": "26.12.11.19",
+      "log": [
+        "Sửa deploy lần nữa trước khi xoá data.json"
+      ]
     }
   ]
 }

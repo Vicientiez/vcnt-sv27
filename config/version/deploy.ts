@@ -222,8 +222,12 @@ try
 
     await waitForRenderDeploy(commitId)
 
+    console.log()
+
     console.log(`${ colors.bold('Project Console:')} https://dashboard.render.com/web/${ RENDER_SERVICE_ID }`)
     console.log(`${ colors.bold('Hosting URL:')} https://vicientiez.onrender.com`)
+
+    console.log()
 
     log.divider()
 
