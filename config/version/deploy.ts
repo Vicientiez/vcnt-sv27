@@ -106,9 +106,6 @@ const waitForRenderDeploy = async (commitId: string) =>
     }
 
     log.success('Deployment detected!')
-
-    console.log()
-    log.success('Deployment detected!')
     log.info(`Deploy ID: ${ deployId }`)
 
     log.info('Waiting for deployment to finish...')
