@@ -95,9 +95,12 @@ const waitForRenderDeploy = async (commitId: string) =>
 
     const spinner = setInterval(() =>
     {
+        const elapsed = Math.floor((Date.now() - startTime) / 1000)
+        const minutes = String(Math.floor(elapsed / 60)).padStart(2, '0')
+        const seconds = String(elapsed % 60).padStart(2, '0')
+
         // Đọc status mới nhất
-        stdout.write(
-            `\r  ${ colors.yellow(frames[frame++ % frames.length]) } ${ colors.yellow('Deploying') } ${ colors.bold.yellow(status) }`
+        stdout.write(`\r  ${ colors.yellow(frames[frame++ % frames.length]) } ${ colors.yellow('Deploying') } ${ colors.gray(`(${ minutes }:${ seconds }): `) } ${ colors.bold.yellow(status) }`
         )
     }, 100)
 
@@ -115,9 +118,7 @@ const waitForRenderDeploy = async (commitId: string) =>
             {
                 clearInterval(spinner)
                 stdout.write('\r\x1B[2K')
-                console.log()
-
-                log.success('Server is now LIVE!')
+                log.success('Deploying complete!')
                 return true
             }
 
