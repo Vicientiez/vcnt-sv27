@@ -87,33 +87,52 @@ const waitForRenderDeploy = async (commitId: string) =>
     log.info('Waiting for deployment to finish...')
 
     const startTime = Date.now()
+    const frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']
 
-    while (true)
+    let frame = 0
+
+    const spinner = setInterval(() =>
     {
-        if (Date.now() > timeout) throw new Error('Render deployment timed out')
-
-        const response = await fetch(`${ endpoint }/${ deployId }`, { headers })
-
-        if (!response.ok) throw new Error(`Render API Error: ${ response.status }`)
-
-        const deploy = await response.json()
-
-        if (deploy.status === 'live')
-        {
-            console.log()
-            log.success('Server is now LIVE!')
-            return true
-        }
-
-        if (['build_failed', 'update_failed', 'pre_deploy_failed', 'canceled'].includes(deploy.status)) throw new Error(`Render deployment failed: ${ deploy.status }`)
-
         const elapsed = Math.floor((Date.now() - startTime) / 1000)
         const minutes = String(Math.floor(elapsed / 60)).padStart(2, '0')
         const seconds = String(elapsed % 60).padStart(2, '0')
 
-        stdout.write(`\r  ${ colors.yellow('◌') } ${ colors.yellow('Deploying') } ${ colors.gray(`(${ minutes }:${ seconds }): ${ colors.bold.yellow(deploy.status) }`) }   `)
+        stdout.write(
+            `\r  ${ colors.yellow(frames[frame++ % frames.length]) } ${ colors.yellow('Deploying') } ${ colors.gray(`(${minutes}:${seconds}): `) }${ colors.bold.yellow(deploy.status) }   `
+        )
+    }, 100)
 
-        await sleep(200)
+    try
+    {
+        while (true)
+        {
+            if (Date.now() > timeout) throw new Error('Render deployment timed out')
+
+            const response = await fetch(`${ endpoint }/${ deployId }`, { headers })
+            if (!response.ok) throw new Error(`Render API Error: ${ response.status }`)
+
+            const deploy = await response.json()
+
+            if (deploy.status === 'live')
+            {
+                clearInterval(spinner)
+                stdout.write('\r\x1B[2K')
+
+                console.log()
+                log.success('Server is now LIVE!')
+                return true
+            }
+
+            if (['build_failed', 'update_failed', 'pre_deploy_failed', 'canceled'].includes(deploy.status))
+                throw new Error(`Render deployment failed: ${ deploy.status }`)
+
+            await sleep(500)
+        }
+    }
+    finally
+    {
+        clearInterval(spinner)
+        stdout.write('\r\x1B[2K')
     }
 }
 
